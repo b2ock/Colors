@@ -1,0 +1,41 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid) || (data.child('host').val() === auth.uid && newData.child('host').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['host','phase','round','rounds','order']) && newData.child('round').isNumber() && newData.child('round').val() >= 0 && newData.child('round').val() <= 10 && (newData.child('phase').val() === 'lobby' || newData.child('phase').val() === 'hunt' || newData.child('phase').val() === 'results' || newData.child('phase').val() === 'done')"
+        },
+        "players": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('meta').child('phase').val() === 'lobby'",
+            ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 30 && newData.child('name').val().length > 0"
+          }
+        },
+        "submissions": {
+          "$round": {
+            ".read": "auth != null && root.child('rooms').child($code).child('players').child(auth.uid).exists() && (root.child('rooms').child($code).child('meta').child('phase').val() === 'done' || root.child('rooms').child($code).child('meta').child('round').val() > ($round * 1) || (root.child('rooms').child($code).child('meta').child('round').val() === ($round * 1) && root.child('rooms').child($code).child('meta').child('phase').val() === 'results'))",
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('players').child(auth.uid).exists() && root.child('rooms').child($code).child('meta').child('phase').val() === 'hunt' && root.child('rooms').child($code).child('meta').child('round').val() === ($round * 1)",
+              ".validate": "newData.hasChildren(['score','thumb']) && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 100 && newData.child('thumb').isString() && newData.child('thumb').val().length <= 60000"
+            }
+          }
+        },
+        "ready": {
+          "$round": {
+            ".read": "auth != null && root.child('rooms').child($code).child('players').child(auth.uid).exists()",
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('players').child(auth.uid).exists() && root.child('rooms').child($code).child('meta').child('phase').val() === 'hunt' && root.child('rooms').child($code).child('meta').child('round').val() === ($round * 1)",
+              ".validate": "newData.val() === true"
+            }
+          }
+        }
+      }
+    }
+  }
+}
