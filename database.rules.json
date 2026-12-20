@@ -18,10 +18,10 @@
         },
         "submissions": {
           "$round": {
-            ".read": "auth != null && root.child('rooms').child($code).child('players').child(auth.uid).exists() && (root.child('rooms').child($code).child('meta').child('phase').val() === 'done' || root.child('rooms').child($code).child('meta').child('round').val() > ($round * 1) || (root.child('rooms').child($code).child('meta').child('round').val() === ($round * 1) && root.child('rooms').child($code).child('meta').child('phase').val() === 'results'))",
+            ".read": "auth != null && root.child('rooms').child($code).child('players').child(auth.uid).exists() && (root.child('rooms').child($code).child('meta').child('phase').val() === 'done' || ($round === '0' && root.child('rooms').child($code).child('meta').child('round').val() > 0) || ($round === '1' && root.child('rooms').child($code).child('meta').child('round').val() > 1) || ($round === '2' && root.child('rooms').child($code).child('meta').child('round').val() > 2) || ($round === '3' && root.child('rooms').child($code).child('meta').child('round').val() > 3) || ($round === '4' && root.child('rooms').child($code).child('meta').child('round').val() > 4) || ($round === '5' && root.child('rooms').child($code).child('meta').child('round').val() > 5) || ($round === '6' && root.child('rooms').child($code).child('meta').child('round').val() > 6) || ($round === '7' && root.child('rooms').child($code).child('meta').child('round').val() > 7) || ($round === '8' && root.child('rooms').child($code).child('meta').child('round').val() > 8) || ($round === '9' && root.child('rooms').child($code).child('meta').child('round').val() > 9) || ($round === (root.child('rooms').child($code).child('meta').child('round').val() + '') && root.child('rooms').child($code).child('meta').child('phase').val() === 'results'))",
             "$uid": {
               ".read": "auth != null && auth.uid === $uid",
-              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('players').child(auth.uid).exists() && root.child('rooms').child($code).child('meta').child('phase').val() === 'hunt' && root.child('rooms').child($code).child('meta').child('round').val() === ($round * 1)",
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('players').child(auth.uid).exists() && root.child('rooms').child($code).child('meta').child('phase').val() === 'hunt' && $round === (root.child('rooms').child($code).child('meta').child('round').val() + '')",
               ".validate": "newData.hasChildren(['score','thumb']) && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 100 && newData.child('thumb').isString() && newData.child('thumb').val().length <= 60000"
             }
           }
@@ -30,7 +30,7 @@
           "$round": {
             ".read": "auth != null && root.child('rooms').child($code).child('players').child(auth.uid).exists()",
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('players').child(auth.uid).exists() && root.child('rooms').child($code).child('meta').child('phase').val() === 'hunt' && root.child('rooms').child($code).child('meta').child('round').val() === ($round * 1)",
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('players').child(auth.uid).exists() && root.child('rooms').child($code).child('meta').child('phase').val() === 'hunt' && $round === (root.child('rooms').child($code).child('meta').child('round').val() + '')",
               ".validate": "newData.val() === true"
             }
           }
